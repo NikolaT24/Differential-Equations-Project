@@ -1,31 +1,48 @@
 # A Cauchy problem with two singular points
 
-Compare a closed-form solution with MATLAB's `ode45` for
+This MATLAB example compares `ode45` with the exact solution of the initial value problem
 
 $$
 y'(x)=\frac{2y(x)}{x^2-1}+\frac{x-1}{x+1}\cos^4 x,
 \qquad y(0)=0.
 $$
 
-The coefficients are singular at $x=\pm1$. The maximal interval containing the initial point is $(-1,1)$. The program integrates from zero in both directions and stops at $\pm0.95$. It plots the solution and the absolute error at 401 sample points.
+The coefficients are singular at $x=\pm1$, so the largest interval containing the initial point is $(-1,1)$. The solution behaves very differently near the two ends. Its magnitude grows without bound as $x$ approaches $-1$ from the right and tends to zero as $x$ approaches $1$ from the left.
 
-## Run
+## Run the comparison
 
-In MATLAB, set the current folder to this repository. Only base MATLAB is required.
+Open the repository folder in MATLAB. No additional toolboxes are required.
 
 ```matlab
 solveCauchyProblem
 verifyCauchyProblem
 ```
 
-For the data without a plot, use `[x, yExact, yNumeric] = solveCauchyProblem();`. The check verifies the grid and initial value, compares four exact values with independent quadrature, and requires the maximum absolute difference from `ode45` to stay below $10^{-7}$.
+The [solver](solveCauchyProblem.m) plots the exact curve, samples from `ode45` and the absolute error. It integrates from zero in both directions, stops at $\pm0.95$ and includes the origin only once. The combined grid contains 401 points.
+
+To work with the three column vectors without opening a figure, request the outputs directly.
+
+```matlab
+[x, yExact, yNumeric] = solveCauchyProblem();
+maxError = max(abs(yNumeric - yExact))
+```
+
+| Sample $x$ | Exact solution, rounded to eight decimals |
+| ---: | ---: |
+| $-0.95$ | 22.37447405 |
+| $0$ | 0.00000000 |
+| $0.95$ | −0.01471037 |
 
 ## Derivation
 
-Set $h(x)=(x-1)/(x+1)$. Since $h'(x)=2h(x)/(x^2-1)$, substituting $y=hu$ gives $u'(x)=\cos^4 x$ and $u(0)=0$. Integrating yields
+Let $h(x)=(x-1)/(x+1)$. Since $h'(x)=2h(x)/(x^2-1)$, substituting $y=hu$ cancels the term proportional to $y$. This leaves $u'(x)=\cos^4 x$ with $u(0)=0$. Integrating gives
 
 $$
 y(x)=\frac{x-1}{x+1}\left(\frac{3x}{8}+\frac{\sin(2x)}{4}+\frac{\sin(4x)}{32}\right).
 $$
 
-As a quick check, $y(-0.95)\approx22.37447405$ and $y(0.95)\approx-0.01471037$.
+## Verification
+
+The [test function](verifyCauchyProblem.m) checks the grid, initial condition and finiteness of both solutions. At four sample points it independently evaluates $h(x)\int_0^x\cos^4 t\,dt$ by numerical quadrature and requires agreement within $10^{-11}$. The maximum absolute error of `ode45` across the grid must stay below $10^{-7}$.
+
+[GitHub Actions](.github/workflows/verify.yml) runs the same check in MATLAB on every push and pull request.
