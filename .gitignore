@@ -1,0 +1,7 @@
+# MATLAB editor autosaves and backups
+*.asv
+*.m~
+*.autosave
+
+# Workspace saved by the default "save" command
+matlab.mat
