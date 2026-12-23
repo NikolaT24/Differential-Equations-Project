@@ -17,7 +17,7 @@ solveCauchyProblem
 verifyCauchyProblem
 ```
 
-The [solver](solveCauchyProblem.m) plots the exact curve, samples from `ode45` and the absolute error. It integrates from zero in both directions, stops at ±0.95 and includes the origin only once. The combined grid contains 401 points.
+The [solver](solveCauchyProblem.m) plots the exact curve, samples from `ode45` and the absolute error. It integrates from zero in both directions, stops at ±0.95 and includes the origin only once. The combined grid contains 401 equally spaced points.
 
 To work with the three column vectors without opening a figure, request the outputs directly.
 
@@ -44,6 +44,12 @@ The exact solution is **y(x) = h(x) u(x)**.
 
 ## Verification
 
-The [test function](verifyCauchyProblem.m) checks the grid, initial condition and finiteness of both solutions. At four sample points it independently integrates **cos⁴ t** from **0** to **x** by numerical quadrature, multiplies by **h(x)** and requires agreement within **10⁻¹¹**. The maximum absolute error of `ode45` across the grid must stay below **10⁻⁷**.
+The [test function](verifyCauchyProblem.m) checks the grid spacing, initial condition and finiteness of both solutions. It also checks the exact formula independently by numerical quadrature at all 401 points.
+
+Substituting **t = sx** puts every integral on the same interval. MATLAB can then evaluate all points in a single array-valued call.
+
+> **u(x) = ∫₀¹ x cos⁴(sx) ds**
+
+The factor **x** preserves the sign on the negative branch. After multiplying by **h(x)**, the quadrature result must agree with the exact formula within **10⁻¹¹**. The maximum absolute error of `ode45` across the grid must stay below **10⁻⁷**.
 
 [GitHub Actions](.github/workflows/verify.yml) runs the same check in MATLAB on every push and pull request.
